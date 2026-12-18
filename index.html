@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f3a5f">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Kundalik — мой день</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#1b2430;--muted:#6b7684;--line:#e2e6ec;--accent:#1f6feb;--ok:#22a06b}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:90px;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit}
+header{position:sticky;top:0;z-index:5;background:#1f3a5f;color:#fff;padding:10px 14px}
+#hdr{display:flex;align-items:center;gap:8px;max-width:1200px;margin:0 auto;min-height:44px}
+header h1{font-size:20px;margin:0;flex:1;font-weight:600}
+header button{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:10px;min-width:44px;height:44px;font-size:22px;padding:0 12px}
+header button.txt{font-size:15px}
+main{max-width:860px;margin:0 auto;padding:12px 14px}
+.muted{color:var(--muted);font-size:15px}
+.empty{text-align:center;color:var(--muted);padding:18px 0}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:12px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 0 8px;display:flex;flex-direction:column;align-items:center;color:var(--ink);cursor:pointer}
+.day span{font-size:12px;color:var(--muted)}
+.day b{font-size:19px}
+.day i{display:block;width:70%;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--ok) calc(var(--p)*100%),var(--line) 0);margin-top:4px}
+.day.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.day.now b{color:var(--accent)}
+.prog{background:var(--card);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:14px}
+.prog .bar{flex:1;height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.prog .bar i{display:block;height:100%;background:var(--ok);border-radius:5px;transition:width .3s}
+.grp h2{font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--c);margin:18px 4px 8px;display:flex;justify-content:space-between}
+.grp h2 small{color:var(--muted);font-size:13px}
+.task{display:flex;gap:12px;align-items:flex-start;background:var(--card);border-radius:14px;padding:12px;margin-bottom:8px;border-left:4px solid var(--c);box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.task.slim{cursor:pointer;align-items:center}
+.chk{flex:none;width:36px;height:36px;border-radius:50%;border:2px solid var(--c);background:#fff;color:#fff;font-size:20px;font-weight:700;cursor:pointer;display:grid;place-items:center;padding:0}
+.task.done .chk{background:var(--c)}
+.task .body{flex:1;min-width:0}
+.ttl{font-weight:600;cursor:pointer;padding-top:5px}
+.task.done .ttl{text-decoration:line-through;color:var(--muted);font-weight:500}
+.time{display:inline-block;font-size:13px;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fff);border-radius:6px;padding:1px 6px;margin-right:8px;vertical-align:1px}
+.meta{font-size:14px;color:var(--muted);margin-top:2px}
+details{margin-top:6px}
+summary{color:var(--muted);font-size:14px;cursor:pointer}
+details p{margin:6px 0 0;font-size:15px;background:#f7f8fa;border-radius:8px;padding:8px 10px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border-radius:999px;background:#eaf1fc;color:#174a8b;text-decoration:none;font-size:15px;font-weight:500;border:0;cursor:pointer}
+.chip.app{background:#e8f6ee;color:#146c43}
+.chip.in{background:#fdf2e1;color:#8a5a00}
+.task.done .chip{opacity:.6}
+.ico{flex:none;background:none;border:0;font-size:19px;color:var(--muted);width:40px;height:40px;border-radius:10px;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:8px 18px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;font-weight:500}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.danger{color:#c0362c;border-color:#f0c9c5}
+.btn:disabled{opacity:.5}
+.wide{width:100%;margin:6px 0 10px}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:17px}
+.card ol{margin:0;padding-left:20px}
+.row2{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.row2>*{flex:1;min-width:140px}
+.crow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.crow input[type=color]{width:46px;height:46px;border:0;padding:0;background:none}
+input:not([type=checkbox]):not([type=color]),select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink);min-height:46px}
+textarea{resize:vertical}
+dialog{border:0;border-radius:18px;padding:0;width:min(660px,96vw);max-height:92vh;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(15,25,40,.45)}
+dialog form{padding:18px}
+dialog h3{margin:0 0 12px}
+dialog label{display:block;font-size:14px;color:var(--muted);margin-bottom:12px}
+dialog label>input,dialog label>select,dialog label>textarea{margin-top:4px;font-size:17px}
+.ropt.days{display:flex;gap:6px;margin-bottom:12px}
+.dchk{flex:1;margin:0!important}
+.dchk input{display:none}
+.dchk span{display:block;text-align:center;padding:10px 0;border:1px solid var(--line);border-radius:10px;color:var(--ink);font-size:15px}
+.dchk input:checked+span{background:var(--accent);border-color:var(--accent);color:#fff}
+.lhead{font-weight:600;margin:4px 0 8px}
+.lrow{display:flex;gap:6px;margin-bottom:8px}
+.lrow input:first-child{flex:0 0 38%}
+.actions{display:flex;gap:10px;margin-top:16px;align-items:center}
+.seg{display:flex;background:#e4e8ee;border-radius:12px;padding:4px;margin-bottom:10px}
+.seg button{flex:1;border:0;background:none;border-radius:9px;min-height:42px;cursor:pointer;color:var(--ink)}
+.seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
+.seg{overflow-x:auto}
+.seg button{white-space:nowrap;padding:0 12px}
+.seg button[data-deck]{flex:0 0 48px;font-size:20px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.stats div{background:var(--card);border-radius:12px;padding:10px;text-align:center;font-size:14px;color:var(--muted)}
+.stats b{display:block;font-size:24px;color:var(--ink)}
+.addw{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.addw input[name=e]{grid-column:1/-1}
+.addw button{grid-column:1/-1}
+.word{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:12px;padding:8px 8px 8px 4px;margin-bottom:6px}
+.word .body{flex:1}
+.lvl{color:var(--ok);letter-spacing:2px;font-size:13px}
+.fc{padding:24px;text-align:center;display:flex;flex-direction:column;gap:14px}
+.fc .big{font-size:38px;font-weight:700;margin:16px 0 4px}
+.fc .ans{font-size:24px;background:#f5f7fa;border-radius:12px;padding:14px}
+.fc .link{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;min-height:40px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px;font-size:22px;color:var(--muted);cursor:pointer}
+nav button span{font-size:13px}
+nav button.on{color:var(--accent)}
+nav button.on span{font-weight:600}
+@media (min-width:900px){
+  main{max-width:1200px}
+  .groups{columns:2;column-gap:18px}
+  .grp{break-inside:avoid;display:inline-block;width:100%}
+}
+</style>
+</head>
+<body>
+<header><div id="hdr"></div></header>
+<main id="main"></main>
+<nav>
+  <button data-tab="today">☀️<span>Сегодня</span></button>
+  <button data-tab="tasks">📋<span>Задачи</span></button>
+  <button data-tab="words">🗂️<span>Карточки</span></button>
+  <button data-tab="settings">⚙️<span>Настройки</span></button>
+</nav>
+<dialog id="dlg"></dialog>
+
+<script>
+const KEY = 'kundalik_v1';
+const $ = s => document.querySelector(s);
+const dlg = $('#dlg');
+const uid = () => Math.random().toString(36).slice(2, 9);
+const pad = n => String(n).padStart(2, '0');
+const dkey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parseKey = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const DOW = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+const DOWL = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
+const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// Открыть установленное приложение Android; если его нет — откроется Play Маркет
+const app = pkg => `intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=${pkg};S.browser_fallback_url=${encodeURIComponent('https://play.google.com/store/apps/details?id=' + pkg)};end`;
+
+const PRESETS = [
+  { g: 'Сайты', label: 'Мой кабинет (soliq)', url: 'https://my.soliq.uz' },
+  { g: 'Сайты', label: 'soliq.uz', url: 'https://soliq.uz' },
+  { g: 'Сайты', label: 'Didox', url: 'https://didox.uz' },
+  { g: 'Сайты', label: 'my.gov.uz', url: 'https://my.gov.uz' },
+  { g: 'Сайты', label: 'Lex.uz', url: 'https://lex.uz' },
+  { g: 'Сайты', label: 'Курсы ЦБ', url: 'https://cbu.uz' },
+  { g: 'Приложения', label: 'Telegram', url: app('org.telegram.messenger') },
+  { g: 'Приложения', label: 'Gmail', url: app('com.google.android.gm') },
+  { g: 'Приложения', label: 'Excel', url: app('com.microsoft.office.excel') },
+  { g: 'Приложения', label: 'Word', url: app('com.microsoft.office.word') },
+  { g: 'Приложения', label: 'Google Диск', url: app('com.google.android.apps.docs') },
+  { g: 'Приложения', label: 'WhatsApp', url: app('com.whatsapp') },
+  { g: 'Приложения', label: 'Duolingo', url: app('com.duolingo') },
+  { g: 'Приложения', label: 'Переводчик', url: app('com.google.android.apps.translate') },
+  { g: 'Приложения', label: 'YouTube', url: app('com.google.android.youtube') },
+  { g: 'Приложения', label: 'Календарь', url: app('com.google.android.calendar') },
+  { g: 'Приложения', label: 'Google Документы', url: app('com.google.android.apps.docs.editors.docs') },
+  { g: 'Приложения', label: 'Google Таблицы', url: app('com.google.android.apps.docs.editors.sheets') },
+  { g: 'Приложения', label: 'Камера', url: 'intent:#Intent;action=android.media.action.STILL_IMAGE_CAMERA;end' },
+];
+// Список «быстро добавить» + наборы карточек, которые она создала сама
+const presets = () => [...PRESETS, ...S.decks.map(d => ({ g: 'Карточки Kundalik', label: 'Карточки: ' + d.name, url: 'words:' + d.id }))];
+const P = l => { if (typeof l !== 'string') return l; const p = PRESETS.find(x => x.label === l); return { label: p.label, url: p.url }; };
+const T = (title, cat, time, repeat, note, links) => ({ id: uid(), title, cat, time, repeat, note, links: links.map(P) });
+const W = (deck, word, tr, ex = '') => ({ id: uid(), deck, word, tr, ex, box: 0, added: Date.now() });
+const LANGS = [['', 'Без озвучки'], ['ru-RU', 'Русский'], ['tr-TR', 'Турецкий'], ['en-US', 'Английский'], ['uz-UZ', 'Узбекский'], ['de-DE', 'Немецкий'], ['ar-SA', 'Арабский'], ['ko-KR', 'Корейский'], ['zh-CN', 'Китайский']];
+
+// Пустой старт: она сама заполняет всё под себя
+function blank() {
+  return {
+    cats: [
+      { id: uid(), name: 'Работа', color: '#1f6feb' },
+      { id: uid(), name: 'Учёба', color: '#0f8a6c' },
+      { id: uid(), name: 'Личное', color: '#b8740a' },
+    ],
+    tasks: [], done: {}, decks: [], words: [],
+  };
+}
+// Пример заполнения — только чтобы показать, как это выглядит
+function example() {
+  return {
+    decks: [{ id: 'tr', name: 'Türkçe', lang: 'tr-TR' }, { id: 'ru', name: 'Русский', lang: 'ru-RU' }],
+    cats: [
+      { id: 'work', name: 'Работа', color: '#1f6feb' },
+      { id: 'tr', name: 'Türkçe', color: '#d1343b' },
+      { id: 'ru', name: 'Русский', color: '#0f8a6c' },
+      { id: 'me', name: 'Личное', color: '#b8740a' },
+    ],
+    tasks: [
+      T('Почта и Telegram: сообщения от клиентов', 'work', '09:00', { type: 'weekdays' }, 'Ответить на срочное. Остальное записать задачей на нужный день.', ['Gmail', 'Telegram']),
+      T('Курсы валют ЦБ на сегодня', 'work', '09:30', { type: 'weekdays' }, '', ['Курсы ЦБ']),
+      T('Электронные счета-фактуры: входящие и исходящие', 'work', '10:00', { type: 'weekdays' }, 'Проверить новые документы, подписать или отклонить. Об ошибках сразу сообщить клиенту.', ['Didox', 'Мой кабинет (soliq)']),
+      T('Банк: выписки и платёжки', 'work', '11:00', { type: 'weekdays' }, 'Добавьте сюда сайт или приложение вашего банк-клиента: кнопка ✎ → «Программы и ссылки».', []),
+      T('Первичка и сверки в Excel', 'work', '16:00', { type: 'weekly', days: [5] }, '', ['Excel', 'Google Диск']),
+      T('Изменения в законодательстве', 'work', '10:00', { type: 'weekly', days: [1] }, 'Новые постановления и письма по налогам за прошлую неделю.', ['Lex.uz', 'soliq.uz']),
+      T('Налоговая отчётность клиентов', 'work', '10:00', { type: 'monthly', day: 10 }, 'Проверьте сроки сдачи по каждому клиенту и поставьте нужное число (кнопка ✎). Для разных сроков можно сделать несколько задач.', ['Мой кабинет (soliq)', 'my.gov.uz']),
+      T('Урок Duolingo — 15 минут', 'tr', '19:00', { type: 'daily' }, '', ['Duolingo']),
+      T('5 новых турецких слов', 'tr', '19:20', { type: 'daily' }, 'Добавить слова в «Карточки» и пройти тренировку.', [{ label: 'Карточки: Türkçe', url: 'words:tr' }, 'Переводчик']),
+      T('Турецкое видео с субтитрами', 'tr', '20:00', { type: 'weekly', days: [3, 6] }, 'Сериал, блог, новости: 15–20 минут. Незнакомые слова записать.', ['YouTube']),
+      T('5 новых русских слов', 'ru', '19:40', { type: 'daily' }, 'Хорошо брать слова из работы: документы, письма клиентов.', [{ label: 'Карточки: Русский', url: 'words:ru' }, 'Переводчик']),
+      T('Читать по-русски 10 минут', 'ru', '20:30', { type: 'weekdays' }, 'Новости, статья по бухгалтерии, книга. Вслух полезнее.', ['Переводчик']),
+      T('План на завтра', 'me', '21:30', { type: 'daily' }, 'Посмотреть завтрашние задачи (стрелка › вверху) и добавить новые.', ['Календарь']),
+    ],
+    done: {},
+    words: [
+      W('tr', 'merhaba', 'привет · salom'),
+      W('tr', 'teşekkür ederim', 'спасибо · rahmat'),
+      W('tr', 'vergi', 'налог · soliq', 'vergi beyannamesi — налоговая декларация'),
+      W('tr', 'fatura', 'счёт-фактура · hisob-faktura'),
+      W('tr', 'muhasebeci', 'бухгалтер · buxgalter', 'Ben muhasebeciyim. — Я бухгалтер.'),
+      W('ru', 'налог', 'soliq', 'Налог нужно заплатить до 15-го.'),
+      W('ru', 'отчёт', 'hisobot'),
+      W('ru', 'договор', 'shartnoma'),
+      W('ru', 'выписка из банка', "bank ko'chirmasi"),
+      W('ru', 'сверка', 'solishtirish', 'Отправьте, пожалуйста, акт сверки.'),
+    ],
+  };
+}
+
+function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.tasks) && Array.isArray(s.cats) && s.cats.length) { s.done ||= {}; s.words ||= []; s.decks ||= []; return s; } } catch (e) {} return blank(); }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { alert('Не удалось сохранить: ' + e.message); } }
+
+let S = load();
+let view = 'today';
+let cur = new Date();
+let curDeck = null;
+save();
+
+const catOf = t => S.cats.some(c => c.id === t.cat) ? t.cat : S.cats[0].id;
+function occurs(t, d) {
+  const r = t.repeat || { type: 'daily' }, w = d.getDay();
+  switch (r.type) {
+    case 'daily': return true;
+    case 'weekdays': return w >= 1 && w <= 5;
+    case 'weekly': return (r.days || []).includes(w);
+    case 'monthly': { const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); return d.getDate() === Math.min(r.day || 1, last); }
+    case 'once': return r.date === dkey(d);
+  }
+  return false;
+}
+const byTime = (a, b) => (a.time || '99').localeCompare(b.time || '99');
+const tasksOn = d => S.tasks.filter(t => occurs(t, d)).sort(byTime);
+const isDone = (d, id) => !!(S.done[dkey(d)] || {})[id];
+function repLabel(r) {
+  switch (r?.type) {
+    case 'daily': return 'Каждый день';
+    case 'weekdays': return 'Пн–Пт';
+    case 'weekly': return [1, 2, 3, 4, 5, 6, 0].filter(w => (r.days || []).includes(w)).map(w => DOW[w]).join(', ');
+    case 'monthly': return `Каждый месяц, ${r.day}-го`;
+    case 'once': { const d = parseKey(r.date); return `${d.getDate()} ${MONTHS[d.getMonth()]}`; }
+  }
+  return '';
+}
+function fixUrl(u) {
+  u = (u || '').trim();
+  if (!u || /^javascript:/i.test(u)) return '';
+  if (/^(https?:|intent:|words:|tel:|mailto:|tg:)/i.test(u)) return u;
+  return 'https://' + u;
+}
+
+/* ---------- Сегодня ---------- */
+function linkChip(l) {
+  const u = l.url || '';
+  if (u.startsWith('words:')) return `<button class="chip in" data-words="${esc(u.slice(6))}">📖 ${esc(l.label)}</button>`;
+  const isApp = u.startsWith('intent:');
+  return `<a class="chip ${isApp ? 'app' : ''}" href="${esc(u)}" ${isApp ? '' : 'target="_blank" rel="noopener"'}>${isApp ? '📱' : '🌐'} ${esc(l.label || u)}</a>`;
+}
+function taskCard(t) {
+  const d = isDone(cur, t.id);
+  return `<article class="task ${d ? 'done' : ''}">
+    <button class="chk" data-toggle="${t.id}" aria-label="Отметить">${d ? '✓' : ''}</button>
+    <div class="body">
+      <div class="ttl" data-toggle="${t.id}">${t.time ? `<span class="time">${esc(t.time)}</span>` : ''}${esc(t.title)}</div>
+      ${t.note ? `<details><summary>Как делать</summary><p>${esc(t.note).replace(/\n/g, '<br>')}</p></details>` : ''}
+      ${t.links?.length ? `<div class="links">${t.links.map(linkChip).join('')}</div>` : ''}
+    </div>
+    <button class="ico" data-edit="${t.id}" aria-label="Изменить">✎</button>
+  </article>`;
+}
+function renderToday() {
+  const list = tasksOn(cur), n = list.filter(t => isDone(cur, t.id)).length;
+  const mon = addDays(cur, -((cur.getDay() + 6) % 7)), todayKey = dkey(new Date());
+  let strip = '';
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(mon, i), l = tasksOn(d), k = l.filter(t => isDone(d, t.id)).length;
+    strip += `<button class="day ${dkey(d) === dkey(cur) ? 'sel' : ''} ${dkey(d) === todayKey ? 'now' : ''}" data-go="${dkey(d)}"><span>${DOW[d.getDay()]}</span><b>${d.getDate()}</b><i style="--p:${l.length ? k / l.length : 0}"></i></button>`;
+  }
+  const pct = list.length ? Math.round(n / list.length * 100) : 0;
+  let h = `<div class="week">${strip}</div>
+    <div class="prog"><div><b>${n} из ${list.length}</b> сделано</div><div class="bar"><i style="width:${pct}%"></i></div></div>`;
+  if (!S.tasks.length) return h + `<div class="card" style="margin-top:12px;text-align:center"><h3>Здесь будут ваши задачи на каждый день</h3>
+      <p class="muted">Добавьте задачу, укажите как часто она повторяется, и прикрепите к ней сайты и приложения, через которые она делается.</p>
+      <div class="row2"><button class="btn pri" data-new>+ Первая задача</button><button class="btn" data-example>Посмотреть пример</button></div></div>`;
+  if (!list.length) h += '<p class="empty">На этот день задач нет 🙂</p>';
+  else if (n === list.length) h += '<p class="empty">Всё сделано! Отличная работа 👏</p>';
+  h += '<div class="groups">';
+  for (const c of S.cats) {
+    const ts = list.filter(t => catOf(t) === c.id);
+    if (!ts.length) continue;
+    h += `<section class="grp" style="--c:${c.color}"><h2>${esc(c.name)} <small>${ts.filter(t => isDone(cur, t.id)).length}/${ts.length}</small></h2>${ts.map(taskCard).join('')}</section>`;
+  }
+  return h + '</div>';
+}
+function toggle(id) {
+  const k = dkey(cur);
+  S.done[k] ||= {};
+  if (S.done[k][id]) delete S.done[k][id]; else S.done[k][id] = 1;
+  if (!Object.keys(S.done[k]).length) delete S.done[k];
+  save(); render();
+}
+
+/* ---------- Все задачи ---------- */
+function renderTasks() {
+  let h = `<button class="btn pri wide" data-new>+ Новая задача</button><div class="groups">`;
+  for (const c of S.cats) {
+    const ts = S.tasks.filter(t => catOf(t) === c.id).sort(byTime);
+    h += `<section class="grp" style="--c:${c.color}"><h2>${esc(c.name)} <small>${ts.length}</small></h2>${ts.map(t => `
+      <article class="task slim" data-edit="${t.id}"><div class="body">
+        <div class="ttl" style="padding-top:0">${t.time ? `<span class="time">${esc(t.time)}</span>` : ''}${esc(t.title)}</div>
+        <div class="meta">${esc(repLabel(t.repeat))}${t.links?.length ? ` · ссылок: ${t.links.length}` : ''}</div>
+      </div><span class="ico">✎</span></article>`).join('') || '<p class="muted" style="margin:0 4px 8px">Пока нет задач</p>'}</section>`;
+  }
+  return h + '</div>';
+}
+
+/* ---------- Редактор задачи ---------- */
+let E = null;
+function openEditor(id) {
+  const t = id ? S.tasks.find(x => x.id === id) : null;
+  E = t ? JSON.parse(JSON.stringify(t)) : { id: uid(), title: '', cat: S.cats[0].id, time: '', repeat: { type: 'daily' }, note: '', links: [] };
+  if (!S.cats.some(c => c.id === E.cat)) E.cat = S.cats[0].id;
+  const r = E.repeat || { type: 'daily' };
+  const PR = presets();
+  const groups = [...new Set(PR.map(p => p.g))].map(g => `<optgroup label="${g}">${PR.map((p, i) => p.g === g ? `<option value="${i}">${esc(p.label)}</option>` : '').join('')}</optgroup>`).join('');
+  dlg.innerHTML = `<form id="ef">
+    <h3>${t ? 'Изменить задачу' : 'Новая задача'}</h3>
+    <label>Что сделать<input name="ttl" required value="${esc(E.title)}" placeholder="Например: проверить счета-фактуры"></label>
+    <div class="row2">
+      <label>Раздел<select name="cat">${S.cats.map(c => `<option value="${c.id}" ${c.id === E.cat ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
+      <label>Время (необязательно)<input type="time" name="time" value="${esc(E.time)}"></label>
+    </div>
+    <label>Повтор<select name="rtype">${[['daily', 'Каждый день'], ['weekdays', 'По будням (Пн–Пт)'], ['weekly', 'В выбранные дни недели'], ['monthly', 'Раз в месяц'], ['once', 'Один раз']].map(([v, n]) => `<option value="${v}" ${r.type === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <div class="ropt days" data-for="weekly">${[1, 2, 3, 4, 5, 6, 0].map(w => `<label class="dchk"><input type="checkbox" name="wd" value="${w}" ${(r.days || []).includes(w) ? 'checked' : ''}><span>${DOW[w]}</span></label>`).join('')}</div>
+    <label class="ropt" data-for="monthly">Какого числа<input type="number" name="mday" min="1" max="31" value="${r.day || 1}"></label>
+    <label class="ropt" data-for="once">Дата<input type="date" name="odate" value="${r.date || dkey(cur)}"></label>
+    <label>Как делать (подсказка себе)<textarea name="note" rows="3" placeholder="Шаги, кому отправить, на что обратить внимание. Пароли сюда не пишите.">${esc(E.note)}</textarea></label>
+    <div class="lhead">Программы и ссылки</div>
+    <div id="lrows"></div>
+    <div class="row2">
+      <select id="preset"><option value="">+ Добавить из списка…</option>${groups}</select>
+      <button type="button" class="btn" id="addLink">+ Своя ссылка</button>
+    </div>
+    <div class="actions">${t ? '<button type="button" class="btn danger" id="del">Удалить</button>' : ''}<span style="flex:1"></span>
+      <button type="button" class="btn" id="cancel">Отмена</button><button class="btn pri">Сохранить</button></div>
+  </form>`;
+  const f = $('#ef'), el = n => f.elements[n];
+  const sync = () => f.querySelectorAll('.ropt').forEach(x => x.style.display = x.dataset.for === el('rtype').value ? '' : 'none');
+  el('rtype').onchange = sync; sync();
+  drawLinks();
+  $('#preset').onchange = e => { const p = PR[e.target.value]; if (p) { E.links.push({ label: p.label, url: p.url }); drawLinks(); } e.target.value = ''; };
+  $('#addLink').onclick = () => { E.links.push({ label: '', url: '' }); drawLinks(); const ins = $('#lrows').querySelectorAll('input'); ins[ins.length - 2]?.focus(); };
+  $('#cancel').onclick = () => dlg.close();
+  if (t) $('#del').onclick = () => { if (confirm('Удалить задачу «' + t.title + '»?')) { S.tasks = S.tasks.filter(x => x.id !== t.id); save(); dlg.close(); } };
+  f.onsubmit = e => {
+    e.preventDefault();
+    const type = el('rtype').value, rep = { type };
+    if (type === 'weekly') { rep.days = [...f.querySelectorAll('[name=wd]:checked')].map(x => +x.value); if (!rep.days.length) return alert('Выберите хотя бы один день недели'); }
+    if (type === 'monthly') rep.day = Math.min(31, Math.max(1, +el('mday').value || 1));
+    if (type === 'once') rep.date = el('odate').value || dkey(cur);
+    const links = E.links.map(l => ({ label: (l.label || '').trim(), url: fixUrl(l.url) })).filter(l => l.url);
+    links.forEach(l => { if (!l.label) l.label = l.url.replace(/^https?:\/\//, '').split('/')[0]; });
+    const task = { id: E.id, title: el('ttl').value.trim(), cat: el('cat').value, time: el('time').value, repeat: rep, note: el('note').value.trim(), links };
+    const i = S.tasks.findIndex(x => x.id === task.id);
+    if (i >= 0) S.tasks[i] = task; else S.tasks.push(task);
+    save(); dlg.close();
+  };
+  dlg.showModal();
+}
+function drawLinks() {
+  const box = $('#lrows');
+  box.innerHTML = E.links.map((l, i) => `<div class="lrow">
+      <input data-i="${i}" data-k="label" value="${esc(l.label)}" placeholder="Название">
+      <input data-i="${i}" data-k="url" value="${esc(l.url)}" placeholder="Адрес сайта, например didox.uz">
+      <button type="button" class="ico" data-rm="${i}" aria-label="Убрать">✕</button></div>`).join('')
+    || '<p class="muted" style="margin:0 0 8px">Пока нет. Добавьте сайт или приложение из списка.</p>';
+  box.querySelectorAll('input').forEach(inp => inp.oninput = () => { E.links[inp.dataset.i][inp.dataset.k] = inp.value; });
+  box.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { E.links.splice(+b.dataset.rm, 1); drawLinks(); });
+}
+
+/* ---------- Карточки ---------- */
+const deckOf = id => S.decks.find(d => d.id === id);
+function renderWords() {
+  if (!deckOf(curDeck)) curDeck = S.decks[0]?.id || null;
+  const tabs = `<div class="seg">${S.decks.map(d => `<button class="${d.id === curDeck ? 'on' : ''}" data-wl="${d.id}">${esc(d.name)}</button>`).join('')}<button data-deck="" aria-label="Новый набор">＋</button></div>`;
+  if (!curDeck) return `<div class="card" style="text-align:center"><h3>Карточки для запоминания</h3>
+      <p class="muted">Создайте набор: иностранный язык, термины, формулы, что угодно. В каждом наборе слово и перевод, тренировка и озвучка.</p>
+      <button class="btn pri" data-deck="">+ Создать набор</button></div>`;
+  const dk = deckOf(curDeck);
+  const ws = S.words.filter(w => w.deck === curDeck).sort((a, b) => b.added - a.added);
+  const today = dkey(new Date());
+  return `${tabs}
+    <div class="stats"><div><b>${ws.length}</b>карточек</div><div><b>${ws.filter(w => w.box >= 3).length}</b>выучено</div><div><b>${ws.filter(w => dkey(new Date(w.added)) === today).length}</b>новых сегодня</div></div>
+    <div class="row2" style="margin:6px 0 10px"><button class="btn pri" data-train ${ws.length ? '' : 'disabled'}>▶ Тренировка</button><button class="btn" data-deck="${dk.id}" style="flex:0 0 auto">✎ Набор</button></div>
+    <form class="card addw" id="wf">
+      <input name="w" placeholder="Слово или вопрос" required autocomplete="off">
+      <input name="t" placeholder="Перевод или ответ" required autocomplete="off">
+      <input name="e" placeholder="Пример (необязательно)" autocomplete="off">
+      <button class="btn pri">Добавить карточку</button>
+    </form>
+    ${ws.map(w => `<div class="word">${dk.lang ? `<button class="ico" data-say="${w.id}" aria-label="Послушать">🔊</button>` : '<span style="width:8px"></span>'}
+      <div class="body"><b>${esc(w.word)}</b> — ${esc(w.tr)}${w.ex ? `<div class="muted">${esc(w.ex)}</div>` : ''}</div>
+      <span class="lvl" title="Сколько раз подряд вспомнили">${'●'.repeat(Math.min(w.box, 3))}${'○'.repeat(3 - Math.min(w.box, 3))}</span>
+      <button class="ico" data-wdel="${w.id}" aria-label="Удалить">✕</button></div>`).join('')}`;
+}
+function openDeck(id) {
+  const d = deckOf(id);
+  dlg.innerHTML = `<form id="df"><h3>${d ? 'Набор карточек' : 'Новый набор карточек'}</h3>
+    <label>Название<input name="nm" required value="${esc(d?.name || '')}" placeholder="Например: Турецкий, Английский, Термины"></label>
+    <label>Озвучка (на каком языке читать слова)<select name="lg">${LANGS.map(([v, n]) => `<option value="${v}" ${(d?.lang || '') === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <div class="actions">${d ? '<button type="button" class="btn danger" id="ddel">Удалить набор</button>' : ''}<span style="flex:1"></span>
+      <button type="button" class="btn" id="dcan">Отмена</button><button class="btn pri">Сохранить</button></div></form>`;
+  const f = $('#df');
+  $('#dcan').onclick = () => dlg.close();
+  if (d) $('#ddel').onclick = () => {
+    const n = S.words.filter(w => w.deck === d.id).length;
+    if (!confirm(`Удалить набор «${d.name}»${n ? ` и ${n} карточек в нём` : ''}?`)) return;
+    S.decks = S.decks.filter(x => x !== d); S.words = S.words.filter(w => w.deck !== d.id); curDeck = null; save(); dlg.close();
+  };
+  f.onsubmit = e => {
+    e.preventDefault();
+    const name = f.elements.nm.value.trim(), lang = f.elements.lg.value;
+    if (d) { d.name = name; d.lang = lang; } else { const nd = { id: uid(), name, lang }; S.decks.push(nd); curDeck = nd.id; }
+    save(); dlg.close();
+  };
+  dlg.showModal();
+}
+function speak(text, deckId) {
+  const lang = deckOf(deckId)?.lang;
+  if (!lang) return;
+  if (!('speechSynthesis' in window)) return alert('На этом устройстве нет озвучки');
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang;
+  const v = speechSynthesis.getVoices().find(v => v.lang.replace('_', '-').toLowerCase().startsWith(u.lang.slice(0, 2).toLowerCase()));
+  if (v) u.voice = v;
+  u.rate = 0.9;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+let Q = [], qi = 0;
+function train() {
+  Q = S.words.filter(w => w.deck === curDeck).map(w => ({ w, r: Math.random() }))
+    .sort((a, b) => (a.w.box - b.w.box) || (a.r - b.r)).slice(0, 20).map(x => x.w);
+  qi = 0; showCard(false); dlg.showModal();
+}
+function showCard(open) {
+  if (qi >= Q.length) {
+    dlg.innerHTML = `<div class="fc"><div class="big">🎉</div><p>Готово! Повторили слов: ${Q.length}</p><button class="btn pri" id="fcx">Закрыть</button></div>`;
+    $('#fcx').onclick = () => dlg.close(); return;
+  }
+  const w = Q[qi];
+  dlg.innerHTML = `<div class="fc"><div class="muted">${qi + 1} из ${Q.length}</div>
+    <div class="big">${esc(w.word)}</div>
+    ${deckOf(w.deck)?.lang ? '<button class="btn" id="fcs">🔊 Послушать</button>' : ''}
+    ${open ? `<div class="ans">${esc(w.tr)}${w.ex ? `<div class="muted">${esc(w.ex)}</div>` : ''}</div>
+      <div class="row2"><button class="btn danger" id="fcn">Ещё не знаю</button><button class="btn pri" id="fcy">Знаю ✓</button></div>`
+    : `<button class="btn pri" id="fco">Показать перевод</button>`}
+    <button class="link" id="fcx">Закончить</button></div>`;
+  if ($('#fcs')) $('#fcs').onclick = () => speak(w.word, w.deck);
+  if (open) {
+    $('#fcn').onclick = () => { w.box = 0; save(); qi++; showCard(false); };
+    $('#fcy').onclick = () => { w.box = (w.box || 0) + 1; save(); qi++; showCard(false); };
+  } else $('#fco').onclick = () => showCard(true);
+  $('#fcx').onclick = () => dlg.close();
+}
+
+/* ---------- Настройки ---------- */
+function renderSettings() {
+  return `<section class="card"><h3>Разделы</h3>
+      ${S.cats.map((c, i) => `<div class="crow"><input type="color" data-cc="${i}" value="${c.color}"><input data-cn="${i}" value="${esc(c.name)}"><button class="ico" data-cdel="${i}" aria-label="Удалить раздел">✕</button></div>`).join('')}
+      <button class="btn" data-cadd>+ Раздел</button></section>
+    <section class="card"><h3>Резервная копия</h3>
+      <p class="muted">Все задачи и слова хранятся только на этом планшете. Раз в неделю сохраняйте копию, например отправьте файл себе в Telegram.</p>
+      <div class="row2"><button class="btn pri" data-export>Сохранить копию</button>
+      <label class="btn">Загрузить копию<input type="file" accept=".json,application/json" id="imp" hidden></label></div></section>
+    <section class="card"><h3>Как поставить на главный экран</h3>
+      <ol><li>Откройте Kundalik в Chrome.</li><li>Меню ⋮ → «Добавить на главный экран» или «Установить приложение».</li><li>Иконка появится рядом с другими приложениями.</li></ol></section>
+    <section class="card"><h3>Начать заново</h3><p class="muted">Удалит все задачи, отметки и карточки.</p>
+      <div class="row2"><button class="btn" data-example>Показать пример заполнения</button><button class="btn danger" data-reset>Очистить всё</button></div></section>`;
+}
+function exportData() {
+  const blob = new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = `kundalik-${dkey(new Date())}.json`;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function importData(file) {
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const d = JSON.parse(rd.result);
+      if (!Array.isArray(d.tasks) || !Array.isArray(d.cats) || !d.cats.length) throw new Error('это не копия Kundalik');
+      if (!confirm(`Заменить текущие данные копией? Задач: ${d.tasks.length}, слов: ${(d.words || []).length}.`)) return;
+      S = { cats: d.cats, tasks: d.tasks, done: d.done || {}, decks: d.decks || [], words: d.words || [] };
+      save(); render(); alert('Копия загружена');
+    } catch (e) { alert('Не получилось загрузить файл: ' + e.message); }
+  };
+  rd.readAsText(file);
+}
+
+/* ---------- Каркас ---------- */
+function header() {
+  if (view === 'today') {
+    const isToday = dkey(cur) === dkey(new Date());
+    return `<button data-nav="-1" aria-label="Предыдущий день">‹</button>
+      <h1>${isToday ? 'Сегодня · ' : ''}${DOWL[cur.getDay()]}, ${cur.getDate()} ${MONTHS[cur.getMonth()]}</h1>
+      ${isToday ? '' : '<button class="txt" data-today>Сегодня</button>'}
+      <button data-nav="1" aria-label="Следующий день">›</button>`;
+  }
+  return `<h1>${{ tasks: 'Все задачи', words: 'Карточки', settings: 'Настройки' }[view]}</h1>`;
+}
+function render() {
+  $('#hdr').innerHTML = header();
+  $('#main').innerHTML = { today: renderToday, tasks: renderTasks, words: renderWords, settings: renderSettings }[view]();
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === view));
+}
+function go(v) { view = v; render(); scrollTo(0, 0); }
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-toggle],[data-edit],[data-new],[data-words],[data-nav],[data-today],[data-go],[data-tab],[data-wl],[data-deck],[data-example],[data-train],[data-say],[data-wdel],[data-cadd],[data-cdel],[data-export],[data-reset]');
+  if (!el || dlg.contains(el)) return;
+  const d = el.dataset;
+  if (d.toggle) return toggle(d.toggle);
+  if (d.edit) return openEditor(d.edit);
+  if ('new' in d) return openEditor(null);
+  if (d.words) { curDeck = d.words; return go('words'); }
+  if (d.nav) { cur = addDays(cur, +d.nav); return render(); }
+  if ('today' in d) { cur = new Date(); return render(); }
+  if (d.go) { cur = parseKey(d.go); return render(); }
+  if (d.tab) { if (d.tab === 'today' && view === 'today') cur = new Date(); return go(d.tab); }
+  if (d.wl) { curDeck = d.wl; return render(); }
+  if (d.deck !== undefined) return openDeck(d.deck);
+  if ('example' in d) { if (!S.tasks.length || confirm('Заменить ваши данные примером?')) { S = example(); save(); render(); } return; }
+  if ('train' in d) return train();
+  if (d.say) { const w = S.words.find(x => x.id === d.say); return w && speak(w.word, w.deck); }
+  if (d.wdel) { const w = S.words.find(x => x.id === d.wdel); if (w && confirm(`Удалить слово «${w.word}»?`)) { S.words = S.words.filter(x => x !== w); save(); render(); } return; }
+  if ('cadd' in d) { S.cats.push({ id: uid(), name: 'Новый раздел', color: '#7a5af8' }); save(); return render(); }
+  if (d.cdel) {
+    const i = +d.cdel, c = S.cats[i];
+    if (S.cats.length < 2) return alert('Нужен хотя бы один раздел');
+    const n = S.tasks.filter(t => t.cat === c.id).length;
+    const to = S.cats.find(x => x !== c);
+    if (!confirm(n ? `Удалить раздел «${c.name}»? Его задачи (${n}) перейдут в «${to.name}».` : `Удалить раздел «${c.name}»?`)) return;
+    S.tasks.forEach(t => { if (t.cat === c.id) t.cat = to.id; });
+    S.cats.splice(i, 1); save(); return render();
+  }
+  if ('export' in d) return exportData();
+  if ('reset' in d) { if (confirm('Точно удалить все задачи, отметки и карточки?')) { S = blank(); save(); render(); } return; }
+});
+document.addEventListener('change', e => {
+  const t = e.target, d = t.dataset;
+  if (d.cc) { S.cats[+d.cc].color = t.value; save(); }
+  else if (d.cn) { S.cats[+d.cn].name = t.value.trim() || 'Без названия'; save(); }
+  else if (t.id === 'imp' && t.files[0]) { importData(t.files[0]); t.value = ''; }
+});
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'wf') return;
+  e.preventDefault();
+  const f = e.target.elements, word = f.w.value.trim(), tr = f.t.value.trim();
+  if (!word || !tr) return;
+  S.words.push(W(curDeck, word, tr, f.e.value.trim()));
+  save(); render();
+  $('#wf').elements.w.focus();
+});
+dlg.addEventListener('close', render);
+// Если приложение висело открытым всю ночь — утром показать новый день
+let lastDay = dkey(new Date());
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  const now = dkey(new Date());
+  if (now !== lastDay) { if (dkey(cur) === lastDay) cur = new Date(); lastDay = now; render(); }
+});
+if ('speechSynthesis' in window) speechSynthesis.getVoices();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+render();
+</script>
+</body>
+</html>
