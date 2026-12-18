@@ -1,6 +1,6 @@
 {
-  "name": "Kundalik — мой день",
-  "short_name": "Kundalik",
+  "name": "Заметки — мой день",
+  "short_name": "Заметки",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
